@@ -1,0 +1,4 @@
+file_name=green_tripdata_2024-01.parquet
+file_sha256=1512a953bed564ac68dcb622827424dfb4f68ad93c2a4572e50ef6ab0b09c1ad
+service_month=2024-01-01
+expected_rows=56551
