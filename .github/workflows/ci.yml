@@ -1,0 +1,54 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  warehouse:
+    name: deploy + load fixtures + SQL tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run hermetic pipeline (committed real-data fixtures, no network)
+        run: bash scripts/pipeline.sh ci
+
+      - name: Data dictionary is up to date
+        run: |
+          bash scripts/pipeline.sh docs
+          git diff --exit-code -- docs/DATA_DICTIONARY.md \
+            || { echo "::error::docs/DATA_DICTIONARY.md is stale - run ./scripts/pipeline.sh docs and commit"; exit 1; }
+
+      - name: Analytics queries execute
+        run: |
+          for f in sql/analytics/*.sql; do
+            echo "::group::$f"
+            bash scripts/pipeline.sh query "$f" > /dev/null
+            echo "::endgroup::"
+          done
+
+      - name: Database logs
+        if: failure()
+        run: docker compose logs db
+
+  extractor:
+    name: extractor static checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q ingestion tests/fixtures
+      - name: CLI parses arguments
+        run: python ingestion/extract_tlc.py --help > /dev/null

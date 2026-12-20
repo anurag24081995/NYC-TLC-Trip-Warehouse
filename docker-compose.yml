@@ -1,0 +1,49 @@
+# Local / CI runtime for the warehouse.
+# The repository is mounted read-only at /workspace so psql (running inside the
+# container) can \i the SQL tree and \copy landed CSV files without a host client.
+name: nyc-tlc-dw
+
+services:
+  db:
+    image: postgres:17
+    container_name: nyc-tlc-dw-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-tlc_dw}
+      POSTGRES_USER: ${POSTGRES_USER:-tlc_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only}
+      TZ: UTC
+      PGTZ: UTC
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - work_mem=64MB
+      - -c
+      - maintenance_work_mem=512MB
+      - -c
+      - max_wal_size=4GB
+      - -c
+      - checkpoint_timeout=15min
+      - -c
+      - random_page_cost=1.1
+      - -c
+      - jit=off
+      - -c
+      - log_min_duration_statement=5000
+      - -c
+      - track_io_timing=on
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./:/workspace:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    shm_size: 512mb
+
+volumes:
+  pgdata:

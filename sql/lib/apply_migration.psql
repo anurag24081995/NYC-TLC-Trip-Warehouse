@@ -1,0 +1,20 @@
+-- -----------------------------------------------------------------------------
+-- apply_migration.psql — psql "macro" used by deploy.sql
+-- Inputs (psql variables): version, description, migration_file
+-- Applies the migration in a single transaction iff it is not yet recorded.
+-- -----------------------------------------------------------------------------
+SELECT EXISTS (
+           SELECT 1 FROM meta.schema_migration WHERE version = :'version'
+       ) AS migration_already_applied
+\gset
+
+\if :migration_already_applied
+    \echo '    [skip ]' :version '-' :description
+\else
+    \echo '    [apply]' :version '-' :description
+    BEGIN;
+    \ir :migration_file
+    INSERT INTO meta.schema_migration (version, description)
+    VALUES (:'version', :'description');
+    COMMIT;
+\endif

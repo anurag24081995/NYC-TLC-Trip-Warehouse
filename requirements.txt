@@ -1,0 +1,3 @@
+# Extractor only (ingestion/extract_tlc.py, tests/fixtures/build_fixtures.py).
+# The warehouse itself has no Python dependency.
+duckdb>=1.1,<2

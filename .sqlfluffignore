@@ -1,0 +1,5 @@
+sql/deploy.sql
+sql/lib/
+sql/pipeline/
+sql/tools/
+tests/

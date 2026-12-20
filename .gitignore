@@ -1,0 +1,25 @@
+# --- data: never commit downloaded or landed data -------------------------
+/data/*
+!/data/.gitkeep
+
+# --- local configuration / secrets ----------------------------------------
+.env
+*.local.sql
+
+# --- python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ruff_cache/
+.pytest_cache/
+
+# --- editors / OS ---------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- partial downloads ----------------------------------------------------
+*.part

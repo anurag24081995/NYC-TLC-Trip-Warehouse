@@ -1,0 +1,16 @@
+-- -----------------------------------------------------------------------------
+-- grants.psql — re-asserted on every deploy so drift is self-healing.
+--   tlc_etl      : pipeline service role (read/write all layers, execute etl)
+--   tlc_analyst  : BI / analyst role (read gold + marts only)
+-- -----------------------------------------------------------------------------
+GRANT USAGE ON SCHEMA util, meta, raw, stg, dw, mart, etl TO tlc_etl;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES    IN SCHEMA meta, raw, stg, dw TO tlc_etl;
+GRANT USAGE, SELECT                  ON ALL SEQUENCES IN SCHEMA meta, raw, stg, dw TO tlc_etl;
+GRANT SELECT                         ON ALL TABLES    IN SCHEMA mart TO tlc_etl;
+GRANT EXECUTE ON ALL ROUTINES IN SCHEMA util, meta, etl TO tlc_etl;
+
+GRANT USAGE  ON SCHEMA dw, mart TO tlc_analyst;
+GRANT SELECT ON ALL TABLES IN SCHEMA dw, mart TO tlc_analyst;
+
+-- pipeline internals are not callable by arbitrary roles
+REVOKE EXECUTE ON ALL ROUTINES IN SCHEMA etl FROM PUBLIC;

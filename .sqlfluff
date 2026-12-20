@@ -1,0 +1,24 @@
+# Editor-time linting for the SQL style used in this repo (see CONTRIBUTING.md).
+# psql scripts with meta-commands (deploy.sql, pipeline/, tests/) are excluded
+# via .sqlfluffignore because sqlfluff cannot parse backslash commands.
+[sqlfluff]
+dialect = postgres
+templater = raw
+max_line_length = 140
+exclude_rules = ST06, AM04
+
+[sqlfluff:indentation]
+indent_unit = space
+tab_space_size = 4
+
+[sqlfluff:rules:capitalisation.keywords]
+capitalisation_policy = upper
+
+[sqlfluff:rules:capitalisation.functions]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:capitalisation.identifiers]
+extended_capitalisation_policy = lower
+
+[sqlfluff:rules:aliasing.table]
+aliasing = explicit
